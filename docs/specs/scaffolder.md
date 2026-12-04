@@ -266,12 +266,27 @@ a package that exists, so the first version is published by hand. A new
 trusted publisher configuration expires when it has not published within 2
 days, so it is created just before the tag of the second version.
 
+The configuration must allow `npm publish`. A configuration created now allows
+only `npm stage publish` unless `npm trust github` gets `--allow-publish`
+(default false) or the form option is ticked. With a stage-only configuration
+no credential may publish, and `release.yml` fails with `ENEEDAUTH`. Source:
+https://docs.npmjs.com/trusted-publishers/ and
+https://docs.npmjs.com/cli/v12/commands/npm-trust/.
+
 The release workflow builds the package and packs it with `yarn pack`, which
 runs backstage-cli's `prepack` and applies `publishConfig`. npm publishes that
 tarball, because npm documents trusted publishing for its own CLI. Node
 24.22.2 ships npm 11.19.1. The workflow skips a version that is already on
-npm, so the tag of the version published by hand can follow it. The tag goes
-on a `main` commit whose `ci` run passed. The workflow does not check that.
+npm, so the tag of the version published by hand can follow it.
+
+The `verify` job runs first, with `contents: read` and no `id-token`, and
+fails unless the tagged commit is an ancestor of `origin/main`. The `publish`
+job, the only one with `id-token: write`, waits for it. The `ci` run of a
+`main` commit is required by the main ruleset. Both jobs come from the
+`release.yml` of the tagged commit, so a tag on a commit that edits the
+workflow skips the check. The check stops a tag on an unmerged commit and is
+no access control. A tag ruleset, or an environment with required reviewers
+that both the job and the trusted publisher name, would be.
 
 The directory lists a plugin through a pull request to backstage/backstage
 that adds `microsite/data/plugins/<name>.yaml`. CI validates it with
@@ -303,7 +318,13 @@ status: active
 - BS-14a: The release workflow MUST fail when the tag names another version
   than `package.json`.
 
-  - Test: none
+  - Test: manual: a `scaffolder-backend-module-kadet-hub-v0.2.0` tag against version 0.1.0 exits 1 before the build (run recorded in the pull request description, 2026-11-13)
+  - Since: this change
+
+- BS-14b: The release workflow MUST fail, before any job with `id-token: write`
+  starts, unless the tagged commit is an ancestor of `origin/main`.
+
+  - Test: manual: the `verify` step in a scratch repository, tagged commit on `main` passes, tagged commit on an unmerged branch exits 1 (2026-12-04)
   - Since: this change
 
 - BS-15: The directory entry MUST pass `scripts/verify-plugin-directory.js`,
