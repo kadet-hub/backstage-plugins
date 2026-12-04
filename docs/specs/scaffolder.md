@@ -162,8 +162,12 @@ its policy lines as a marked shortcut.
   - Test: `recipe.test.ts` (`writes the target and a fetch inventory pinned by digest`); manual: Kapitan 0.36.3 fetch of the dry-run output (2026-11-05)
   - Since: this change
 
-- BS-7: The action MUST NOT overwrite a file in the workspace, and MUST
-  resolve every path inside the workspace.
+- BS-7: The action MUST NOT overwrite a file in the workspace, except the
+  empty `fetch/classes/.gitkeep` marker, and MUST resolve every path inside
+  the workspace.
+
+  The marker is written with `w` and every other file with `wx`, so one
+  template can run two `recipe:add` steps.
 
   - Test: `recipe.test.ts` (second run fails with `EEXIST`)
   - Since: this change
@@ -174,7 +178,7 @@ its policy lines as a marked shortcut.
   Both become path segments. The template rejects `../evil` with HTTP 400
   before the action runs.
 
-  - Test: manual: scaffolder dry run with target `../evil` (2026-11-05)
+  - Test: manual: scaffolder dry run with target `../evil` (2026-11-05); the `recipe` pattern is the same key and has no dry run of its own yet
   - Since: this change
 
 - BS-9: When the workspace holds the repository's fetch inventory, the action
