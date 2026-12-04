@@ -45,7 +45,8 @@ the action and opens a pull request with `publish:github:pull-request`.
 ```
 
 It writes `fetch/targets/<recipe>.yml`, `fetch/classes/.gitkeep` and
-`inventory/targets/<target>.yml`, and refuses to overwrite any of them. Its
+`inventory/targets/<target>.yml`, and refuses to overwrite the two YAML files.
+`fetch/classes/.gitkeep` is an empty marker and is rewritten. Its
 outputs are `serial`, `version`, `digest` and `policy`, the lines
 `.kapitan-sandbox.yaml` needs for the new target. The action does not change
 that file.

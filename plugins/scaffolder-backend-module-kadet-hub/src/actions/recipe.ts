@@ -186,6 +186,7 @@ parameters:
         await fs.mkdir(path.dirname(dest), { recursive: true });
         // 'wx' refuses to overwrite a target or fetch pin the workspace already holds.
         await fs.writeFile(dest, content, {
+          // The empty marker is shared, so two recipe:add steps in one template do not hit EEXIST.
           flag: file.endsWith('.gitkeep') ? 'w' : 'wx',
         });
       }
